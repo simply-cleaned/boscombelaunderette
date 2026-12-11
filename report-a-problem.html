@@ -105,7 +105,7 @@ html{scroll-behavior: smooth; scroll-padding-top: 16px}
 
 <fieldset><legend>The machine</legend>
 <label>Which launderette? <span class="req">*</span>
-<select name="Location" id="rp-loc" required><option value="Boscombe" selected>Boscombe, 479 Christchurch Road</option><option value="Westbourne">Westbourne, 43 Seamoor Road</option><option value="Wallisdown">Wallisdown, 290 Wallisdown Road</option><option value="Queens Road">Queens Road, 8 Queens Road</option></select></label>
+<select name="Location" id="rp-loc" required><option value="">Please choose</option><option value="Boscombe" selected>Boscombe, 479 Christchurch Road</option><option value="Westbourne">Westbourne, 43 Seamoor Road</option><option value="Wallisdown">Wallisdown, 290 Wallisdown Road</option><option value="Queens Road">Queens Road, 8 Queens Road</option></select></label>
 <div class="row">
 <label>Washer, dryer or kiosk? <span class="req">*</span>
 <select name="Machine type" id="rp-type" required><option value="">Please choose</option></select></label>
@@ -162,7 +162,9 @@ var f = document.getElementById('rp-form'), loc = document.getElementById('rp-lo
     err = document.getElementById('rp-error'), done = document.getElementById('rp-done'), btn = document.getElementById('rp-send');
 function opts(sel, list, first){ sel.innerHTML = '<option value="">' + first + '</option>' + list.map(function(x){ return '<option>' + x + '</option>'; }).join(''); }
 function fillTypes(){
-  var L = CFG.locations[loc.value], t = ['Washer', 'Dryer'];
+  var L = CFG.locations[loc.value];
+  if (!L) { opts(type, [], 'Choose the launderette first'); pay.innerHTML = '<span class="hint">Choose the launderette first</span>'; fillType(); return; }
+  var t = ['Washer', 'Dryer'];
   if (L.kiosk) t.push('Payment kiosk');
   t.push('Something else in the launderette');
   var keep = type.value; opts(type, t, 'Please choose'); if (t.indexOf(keep) > -1) type.value = keep;
@@ -171,7 +173,7 @@ function fillTypes(){
   fillType();
 }
 function fillType(){
-  var L = CFG.locations[loc.value], t = type.value;
+  var L = CFG.locations[loc.value] || {}, t = type.value;
   if (t === 'Washer' || t === 'Dryer') {
     var n = t === 'Washer' ? L.washers : L.dryers, list = [];
     for (var i = 1; i <= n; i++) list.push(t + ' ' + i);
@@ -186,6 +188,7 @@ function cardCheck(){
   cardWrap.classList.toggle('hidden', !show);
 }
 loc.addEventListener('change', fillTypes); type.addEventListener('change', fillType); pay.addEventListener('change', cardCheck);
+if (/[?&]site=choose/.test(location.search)) loc.value = '';
 var now = new Date(); document.getElementById('rp-date').value = now.toISOString().slice(0, 10);
 document.getElementById('rp-time').value = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
 fillTypes();
